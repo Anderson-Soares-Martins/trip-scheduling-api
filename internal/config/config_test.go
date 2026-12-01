@@ -26,14 +26,14 @@ func TestLoadUsesDefaultsWhenVariablesAreUnset(t *testing.T) {
 
 func TestLoadReadsEveryVariable(t *testing.T) {
 	cfg, err := config.Load(environment(map[string]string{
-		"DATABASE_URL": "postgres://u:p@localhost:5433/outro?sslmode=disable",
+		"DATABASE_URL": "postgres://u:p@localhost:5433/other?sslmode=disable",
 		"HTTP_ADDR":    ":9090",
 		"MIN_REST":     "2h30m",
 	}))
 
 	require.NoError(t, err)
 	require.Equal(t, config.Config{
-		DatabaseURL: "postgres://u:p@localhost:5433/outro?sslmode=disable",
+		DatabaseURL: "postgres://u:p@localhost:5433/other?sslmode=disable",
 		HTTPAddr:    ":9090",
 		MinRest:     150 * time.Minute,
 	}, cfg)
@@ -47,7 +47,7 @@ func TestLoadAcceptsZeroMinRest(t *testing.T) {
 }
 
 func TestLoadRejectsInvalidMinRest(t *testing.T) {
-	for _, value := range []string{"8", "oito horas", "-1h"} {
+	for _, value := range []string{"8", "eight hours", "-1h"} {
 		t.Run(value, func(t *testing.T) {
 			_, err := config.Load(environment(map[string]string{"MIN_REST": value}))
 

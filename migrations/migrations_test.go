@@ -98,7 +98,7 @@ func TestSeedLeavesTripsPendingExceptTheCancelledOne(t *testing.T) {
 	rows, err := pool.Query(t.Context(), `
 		SELECT t.external_id || ' ' || g.code || ' ' || t.status
 		       || CASE WHEN t.cancelled_at IS NULL THEN '' ELSE ' cancelled_at' END
-		       || CASE WHEN t.driver_id IS NULL AND t.vehicle_id IS NULL AND t.rest_until IS NULL THEN '' ELSE ' alocada' END
+		       || CASE WHEN t.driver_id IS NULL AND t.vehicle_id IS NULL AND t.rest_until IS NULL THEN '' ELSE ' allocated' END
 		       || ' ' || to_char(t.source_updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
 		FROM trips t JOIN garages g ON g.id = t.garage_id
 		ORDER BY t.external_id`)

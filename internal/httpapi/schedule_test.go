@@ -90,7 +90,7 @@ func TestDailyScheduleResponses_D30(t *testing.T) {
 			http.StatusNotFound, `{"error": {"code": "garage_not_found", "message": "garagem gar01 não existe"}}`,
 		},
 		{
-			"invalid date is reported before unknown garage", "/garages/GAR99/daily-schedule?date=amanha",
+			"invalid date is reported before unknown garage", "/garages/GAR99/daily-schedule?date=tomorrow",
 			http.StatusBadRequest, `{"error": {"code": "invalid_date", "message": "data inválida: use o formato AAAA-MM-DD"}}`,
 		},
 	}
