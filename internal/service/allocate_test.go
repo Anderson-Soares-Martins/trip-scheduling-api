@@ -221,7 +221,7 @@ func TestAllocateRejectsInvalidRequests_D08_D22(t *testing.T) {
 			testutil.InsertVehicle(t, f.pool, otherGarage, "50101")
 			f.insertTrip(t, "V001", "2026-12-01T08:00:00", "2026-12-01T12:00:00")
 			f.insertTrip(t, "V002", "2026-12-01T08:00:00", "2026-12-01T12:00:00")
-			testutil.CancelTripLocally(t, f.pool, "V002", now)
+			f.cancelAt(t, "V002", now)
 			before := testutil.DumpTrips(t, f.pool)
 
 			err := f.allocateTrip(t, c.externalID, c.registration, c.prefix)

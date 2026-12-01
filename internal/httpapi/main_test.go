@@ -45,6 +45,10 @@ func (failingService) AllocateTrip(context.Context, string, string, string) (dom
 	return domain.TripView{}, errors.New("connection reset by peer")
 }
 
+func (failingService) CancelTrip(context.Context, string) (domain.TripView, error) {
+	return domain.TripView{}, errors.New("connection reset by peer")
+}
+
 func newAPI(t *testing.T) (http.Handler, *pgxpool.Pool) {
 	t.Helper()
 	pool := testutil.DB(t)

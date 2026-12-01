@@ -117,19 +117,6 @@ func AllocateTrip(t *testing.T, pool *pgxpool.Pool, externalID string, driver Dr
 	require.EqualValues(t, 1, tag.RowsAffected(), "allocate trip %s", externalID)
 }
 
-func CancelTripLocally(t *testing.T, pool *pgxpool.Pool, externalID string, at time.Time) {
-	t.Helper()
-	tag, err := pool.Exec(t.Context(), `
-		UPDATE trips
-		SET status = 'cancelled', cancelled_at = $2,
-		    driver_id = NULL, vehicle_id = NULL, rest_until = NULL, allocated_at = NULL
-		WHERE external_id = $1`,
-		externalID, at,
-	)
-	require.NoError(t, err, "cancel trip %s", externalID)
-	require.EqualValues(t, 1, tag.RowsAffected(), "cancel trip %s", externalID)
-}
-
 type TripRow struct {
 	ExternalID      string
 	GarageID        int64

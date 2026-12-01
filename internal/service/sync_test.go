@@ -380,7 +380,7 @@ func TestSyncNewerScheduledVersionReactivatesLocallyCancelledTripAsPending_D12_D
 	f := newFixture(t)
 	f.sync(t, tripInput("V001"))
 	f.allocate(t, "V001")
-	testutil.CancelTripLocally(t, f.pool, "V001", now.Add(-time.Hour))
+	f.cancelAt(t, "V001", now.Add(-time.Hour))
 
 	report := f.sync(t, newerVersion(tripInput("V001"), func(*domain.TripInput) {}))
 
@@ -395,7 +395,7 @@ func TestSyncNewerCancelledVersionKeepsFirstCancellationTime_D12(t *testing.T) {
 	f := newFixture(t)
 	cancelledAt := now.Add(-time.Hour)
 	f.sync(t, tripInput("V001"))
-	testutil.CancelTripLocally(t, f.pool, "V001", cancelledAt)
+	f.cancelAt(t, "V001", cancelledAt)
 
 	report := f.sync(t, newerVersion(tripInput("V001"), func(i *domain.TripInput) { i.Status = "cancelled" }))
 
