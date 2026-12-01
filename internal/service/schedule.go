@@ -8,6 +8,9 @@ import (
 )
 
 func (s *Service) DailySchedule(ctx context.Context, garageCode string, date time.Time) ([]domain.TripView, error) {
+	if !domain.IsWellFormedGarageCode(garageCode) {
+		return nil, domain.ErrGarageNotFound(garageCode)
+	}
 	garage, found, err := s.store.FindGarageByCode(ctx, garageCode)
 	if err != nil {
 		return nil, err

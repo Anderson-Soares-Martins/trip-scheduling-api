@@ -15,6 +15,9 @@ func (s *Service) AllocateTrip(ctx context.Context, externalID, registration, pr
 	if err := domain.ValidateAllocationRequest(registration, prefix); err != nil {
 		return domain.TripView{}, err
 	}
+	if !domain.IsWellFormedExternalID(externalID) {
+		return domain.TripView{}, domain.ErrTripNotFound(externalID)
+	}
 
 	var (
 		view domain.TripView

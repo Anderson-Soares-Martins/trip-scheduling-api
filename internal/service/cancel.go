@@ -8,6 +8,10 @@ import (
 )
 
 func (s *Service) CancelTrip(ctx context.Context, externalID string) (domain.TripView, error) {
+	if !domain.IsWellFormedExternalID(externalID) {
+		return domain.TripView{}, domain.ErrTripNotFound(externalID)
+	}
+
 	var view domain.TripView
 	err := s.store.InTx(ctx, func(tx store.Tx) error {
 		trip, found, err := tx.FindTripForUpdate(ctx, externalID)

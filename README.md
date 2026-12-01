@@ -49,7 +49,15 @@ Os nomes dos testes citam a decisão que cobrem (`TestAllocateDriverRestBetweenT
 
 ## Endpoints
 
-Os exemplos usam o seed (`docker compose down -v && docker compose up --build` para voltar a ele). Erros seguem sempre o mesmo envelope: `{"error": {"code", "message", "details"}}`, com `details` só quando há algo a detalhar. Os status são 400 para corpo ou query malformados, 404 para recurso da URL inexistente, 409 para conflito de estado, 422 para corpo bem formado com valores inválidos e 500 genérico para o resto.
+Os exemplos usam o seed (`docker compose down -v && docker compose up --build` para voltar a ele). Erros seguem sempre o mesmo envelope: `{"error": {"code", "message", "details"}}`, com `details` só quando há algo a detalhar. Os status são:
+
+- 400 para corpo ou query malformados.
+- 404 para rota inexistente (`route_not_found`) ou recurso da URL inexistente, inclusive id em formato que nunca seria aceito.
+- 405 `method_not_allowed` para método que a rota não aceita, com o header `Allow`.
+- 409 para conflito de estado.
+- 422 para corpo bem formado com valores inválidos.
+- 500 genérico para o resto.
+- 503 no `/healthz` com o banco fora do ar (D23).
 
 ### `GET /healthz`
 

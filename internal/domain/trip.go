@@ -61,6 +61,7 @@ type FieldError struct {
 const (
 	maxExternalIDLength = 12
 	maxLineCodeLength   = 6
+	maxGarageCodeLength = 6
 	databasePrecision   = time.Microsecond
 )
 
@@ -108,8 +109,16 @@ func (v *tripValidator) reject(field, message string) {
 	v.errs = append(v.errs, FieldError{Field: field, Message: message})
 }
 
+func IsWellFormedExternalID(value string) bool {
+	return isPrintableASCIIWithoutSpaces(value, maxExternalIDLength)
+}
+
+func IsWellFormedGarageCode(value string) bool {
+	return isUppercaseAlphanumeric(value, maxGarageCodeLength)
+}
+
 func (v *tripValidator) checkExternalID(value string) {
-	if !isPrintableASCIIWithoutSpaces(value, maxExternalIDLength) {
+	if !IsWellFormedExternalID(value) {
 		v.reject("external_id", "obrigatório, com 1 a 12 caracteres ASCII imprimíveis e sem espaços")
 	}
 }
