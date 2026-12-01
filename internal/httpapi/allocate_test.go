@@ -32,7 +32,7 @@ func seedAllocation(t *testing.T) (http.Handler, testutil.Garage) {
 	return handler, garage
 }
 
-func TestAllocateTripRespondsWithTheTripInScheduleFormat_D15(t *testing.T) {
+func TestAllocateTripRespondsWithTheTripInScheduleFormat_D01_D15(t *testing.T) {
 	handler, _ := seedAllocation(t)
 
 	response := post(t, handler, "/trips/V20261201001/allocate", `{"driver_registration": "12345", "vehicle_prefix": "40512"}`)

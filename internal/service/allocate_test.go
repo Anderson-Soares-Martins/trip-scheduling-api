@@ -275,7 +275,7 @@ func (f fixture) countTripsAllocatedTo(t *testing.T, column string, id int64) in
 	return count
 }
 
-func TestAllocateConcurrentSameDriverOnOverlappingTripsHasOneWinner_D05(t *testing.T) {
+func TestAllocateConcurrentSameDriverOnOverlappingTripsHasOneWinner_D05_D28(t *testing.T) {
 	f := newFixture(t)
 	driver := testutil.InsertDriver(t, f.pool, f.garage, "12345")
 	for i := range concurrentAllocations {
@@ -291,7 +291,7 @@ func TestAllocateConcurrentSameDriverOnOverlappingTripsHasOneWinner_D05(t *testi
 	require.Equal(t, 1, f.countTripsAllocatedTo(t, "driver_id", driver.ID))
 }
 
-func TestAllocateConcurrentSameVehicleOnOverlappingTripsHasOneWinner_D05(t *testing.T) {
+func TestAllocateConcurrentSameVehicleOnOverlappingTripsHasOneWinner_D05_D28(t *testing.T) {
 	f := newFixture(t)
 	vehicle := testutil.InsertVehicle(t, f.pool, f.garage, "40512")
 	for i := range concurrentAllocations {
@@ -307,7 +307,7 @@ func TestAllocateConcurrentSameVehicleOnOverlappingTripsHasOneWinner_D05(t *test
 	require.Equal(t, 1, f.countTripsAllocatedTo(t, "vehicle_id", vehicle.ID))
 }
 
-func TestAllocateConcurrentDistinctDriversAndVehiclesAllSucceed_D05(t *testing.T) {
+func TestAllocateConcurrentDistinctDriversAndVehiclesAllSucceed_D05_D28(t *testing.T) {
 	f := newFixture(t)
 	for i := range concurrentAllocations {
 		testutil.InsertDriver(t, f.pool, f.garage, fmt.Sprintf("100%02d", i))
@@ -320,4 +320,30 @@ func TestAllocateConcurrentDistinctDriversAndVehiclesAllSucceed_D05(t *testing.T
 	})
 
 	require.Equal(t, map[string]int{"ok": concurrentAllocations}, outcomes)
+}
+
+func TestAllocateTripThatAlreadyDepartedIsAllowed_D19(t *testing.T) {
+	f := newFixture(t)
+	testutil.InsertDriver(t, f.pool, f.garage, "12345")
+	testutil.InsertVehicle(t, f.pool, f.garage, "40512")
+	f.insertTrip(t, "V001", "2026-11-20T08:00:00", "2026-11-20T12:00:00")
+
+	view, err := f.svc.AllocateTrip(t.Context(), "V001", "12345", "40512")
+
+	require.NoError(t, err)
+	require.Equal(t, "allocated", view.AllocationStatus())
+}
+
+func TestAllocateVehicleDoesNotNeedToStartWhereItArrived_D20(t *testing.T) {
+	f := newFixture(t)
+	testutil.InsertDriver(t, f.pool, f.garage, "12345")
+	testutil.InsertDriver(t, f.pool, f.garage, "23456")
+	testutil.InsertVehicle(t, f.pool, f.garage, "40512")
+	f.insertTrip(t, "V001", "2026-12-01T08:00:00", "2026-12-01T12:00:00")
+	f.insertTripFrom(t, "V002", "CBA", "2026-12-01T14:00:00", "2026-12-01T22:00:00")
+	require.NoError(t, f.allocateTrip(t, "V001", "12345", "40512"))
+
+	err := f.allocateTrip(t, "V002", "23456", "40512")
+
+	require.NoError(t, err)
 }
