@@ -90,7 +90,8 @@ func TestSyncTripsRejectsInvalidBody_D26(t *testing.T) {
 		{"trips missing", `{}`},
 		{"trips null", `{"trips": null}`},
 		{"body is not an object", `[]`},
-		{"wrong type inside an item", `{"trips": [{"external_id": 1}]}`},
+		{"trips is a string", `{"trips": "abc"}`},
+		{"trips is an object", `{"trips": {}}`},
 		{"trailing data", `{"trips": []} {"trips": []}`},
 		{"body larger than 2 MiB", `{"trips": [], "padding": "` + strings.Repeat("x", 2<<20) + `"}`},
 	}
@@ -102,6 +103,70 @@ func TestSyncTripsRejectsInvalidBody_D26(t *testing.T) {
 			require.Contains(t, response.Body.String(), `"code":"invalid_body"`)
 		})
 	}
+}
+
+func TestSyncTripsReportsMalformedItemsAsFailedAndProcessesTheRest_D26(t *testing.T) {
+	handler, pool := newAPI(t)
+	testutil.InsertGarage(t, pool, "GAR01")
+
+	response := post(t, handler, "/sync/trips", `{"trips": [
+	  {"external_id": "V20261201001", "garage_code": "GAR01", "line_code": "L1020", "origin": "CBA", "destination": "GYN",
+	   "departure": "2026-12-01T20:00:00", "arrival": "2026-12-02T11:00:00", "status": "scheduled", "updated_at": "2026-11-30T14:05:00Z"},
+	  {"external_id": 7, "garage_code": "GAR01", "line_code": "L1020", "origin": "CBA", "destination": "GYN",
+	   "departure": "2026-12-01T20:00:00", "arrival": "2026-12-02T11:00:00", "status": "scheduled", "updated_at": "2026-11-30T14:05:00Z"},
+	  "abc",
+	  {"external_id": "V20261201003", "garage_code": "GAR01", "line_code": 1020, "origin": "CBA", "destination": {"code": "GYN"},
+	   "departure": true, "arrival": "2026-12-02T11:00:00", "status": ["scheduled"], "updated_at": "2026-11-30T14:05:00Z"},
+	  {"external_id": "V20261201009", "garage_code": "GAR01", "line_code": "L1020", "origin": "XYZ", "destination": "GYN",
+	   "departure": "2026-12-01T20:00:00", "arrival": "2026-12-02T11:00:00", "status": "scheduled", "updated_at": "2026-11-30T14:05:00Z"},
+	  {"external_id": "V20261201002", "garage_code": "GAR01", "line_code": "L1020", "origin": "GYN", "destination": "CBA",
+	   "departure": "2026-12-01T08:00:00", "arrival": "2026-12-01T21:00:00", "status": "scheduled", "updated_at": "2026-11-30T14:05:00Z"}
+	]}`)
+
+	require.Equal(t, http.StatusOK, response.Code)
+	require.JSONEq(t, `{
+	  "summary": {"received": 6, "created": 2, "updated": 0, "ignored": 0, "failed": 4},
+	  "results": [
+	    {"index": 0, "external_id": "V20261201001", "outcome": "created"},
+	    {"index": 1, "external_id": "", "outcome": "failed",
+	     "errors": [{"field": "external_id", "message": "deve ser texto; recebido número"}]},
+	    {"index": 2, "external_id": "", "outcome": "failed",
+	     "errors": [{"field": "item", "message": "deve ser um objeto com os campos da viagem; recebido texto"}]},
+	    {"index": 3, "external_id": "V20261201003", "outcome": "failed", "errors": [
+	      {"field": "line_code", "message": "deve ser texto; recebido número"},
+	      {"field": "destination", "message": "deve ser texto; recebido objeto"},
+	      {"field": "departure", "message": "deve ser texto; recebido booleano"},
+	      {"field": "status", "message": "deve ser texto; recebido lista"}]},
+	    {"index": 4, "external_id": "V20261201009", "outcome": "failed",
+	     "errors": [{"field": "origin", "message": "terminal XYZ não existe"}]},
+	    {"index": 5, "external_id": "V20261201002", "outcome": "created"}
+	  ]
+	}`, response.Body.String())
+	require.Equal(t, "V20261201002", testutil.LoadTrip(t, pool, "V20261201002").ExternalID)
+	require.Equal(t, 2, testutil.CountTrips(t, pool))
+}
+
+func TestSyncTripsTreatsNullFieldAsMissingAndNullItemAsMalformed_D26(t *testing.T) {
+	handler, pool := newAPI(t)
+	testutil.InsertGarage(t, pool, "GAR01")
+
+	response := post(t, handler, "/sync/trips", `{"trips": [
+	  {"external_id": null, "garage_code": "GAR01", "line_code": "L1020", "origin": "CBA", "destination": "GYN",
+	   "departure": "2026-12-01T20:00:00", "arrival": "2026-12-02T11:00:00", "status": "scheduled", "updated_at": "2026-11-30T14:05:00Z"},
+	  null
+	]}`)
+
+	require.Equal(t, http.StatusOK, response.Code)
+	require.JSONEq(t, `{
+	  "summary": {"received": 2, "created": 0, "updated": 0, "ignored": 0, "failed": 2},
+	  "results": [
+	    {"index": 0, "external_id": "", "outcome": "failed",
+	     "errors": [{"field": "external_id", "message": "obrigatório, com 1 a 12 caracteres ASCII imprimíveis e sem espaços"}]},
+	    {"index": 1, "external_id": "", "outcome": "failed",
+	     "errors": [{"field": "item", "message": "deve ser um objeto com os campos da viagem; recebido nulo"}]}
+	  ]
+	}`, response.Body.String())
+	require.Zero(t, testutil.CountTrips(t, pool))
 }
 
 func TestSyncTripsRejectsMoreThanAThousandTrips_D10(t *testing.T) {

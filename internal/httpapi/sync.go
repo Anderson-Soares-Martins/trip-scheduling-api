@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -16,19 +17,12 @@ const (
 )
 
 type syncRequest struct {
-	Trips []syncTripItem `json:"trips"`
+	Trips []json.RawMessage `json:"trips"`
 }
 
-type syncTripItem struct {
-	ExternalID  string `json:"external_id"`
-	GarageCode  string `json:"garage_code"`
-	LineCode    string `json:"line_code"`
-	Origin      string `json:"origin"`
-	Destination string `json:"destination"`
-	Departure   string `json:"departure"`
-	Arrival     string `json:"arrival"`
-	Status      string `json:"status"`
-	UpdatedAt   string `json:"updated_at"`
+type syncItem struct {
+	input  domain.TripInput
+	errors []fieldError
 }
 
 type syncResponse struct {
@@ -76,28 +70,97 @@ func syncTrips(svc Service, logger *slog.Logger) http.HandlerFunc {
 			return
 		}
 
-		report, err := svc.SyncTrips(r.Context(), toTripInputs(request.Trips))
+		items := make([]syncItem, len(request.Trips))
+		inputs := make([]domain.TripInput, 0, len(request.Trips))
+		for i, raw := range request.Trips {
+			items[i] = decodeSyncItem(raw)
+			if len(items[i].errors) == 0 {
+				inputs = append(inputs, items[i].input)
+			}
+		}
+
+		report, err := svc.SyncTrips(r.Context(), inputs)
 		if err != nil {
 			writeInternalError(w, r, logger, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, toSyncResponse(report))
+		writeJSON(w, http.StatusOK, toSyncResponse(items, report))
 	}
 }
 
-func toTripInputs(items []syncTripItem) []domain.TripInput {
-	inputs := make([]domain.TripInput, len(items))
+func decodeSyncItem(raw json.RawMessage) syncItem {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
+		return syncItem{errors: []fieldError{{
+			Field:   "item",
+			Message: "deve ser um objeto com os campos da viagem; recebido " + describeJSONValue(raw),
+		}}}
+	}
+
+	var item syncItem
+	targets := []struct {
+		name  string
+		value *string
+	}{
+		{"external_id", &item.input.ExternalID},
+		{"garage_code", &item.input.GarageCode},
+		{"line_code", &item.input.LineCode},
+		{"origin", &item.input.Origin},
+		{"destination", &item.input.Destination},
+		{"departure", &item.input.Departure},
+		{"arrival", &item.input.Arrival},
+		{"status", &item.input.Status},
+		{"updated_at", &item.input.UpdatedAt},
+	}
+	for _, target := range targets {
+		value, present := fields[target.name]
+		if !present {
+			continue
+		}
+		if err := json.Unmarshal(value, target.value); err != nil {
+			item.errors = append(item.errors, fieldError{
+				Field:   target.name,
+				Message: "deve ser texto; recebido " + describeJSONValue(value),
+			})
+		}
+	}
+	return item
+}
+
+func describeJSONValue(raw json.RawMessage) string {
+	switch raw[0] {
+	case '"':
+		return "texto"
+	case '{':
+		return "objeto"
+	case '[':
+		return "lista"
+	case 't', 'f':
+		return "booleano"
+	case 'n':
+		return "nulo"
+	default:
+		return "número"
+	}
+}
+
+func toSyncResponse(items []syncItem, report service.SyncReport) syncResponse {
+	results := make([]syncResult, len(items))
+	processed := report.Results
 	for i, item := range items {
-		inputs[i] = domain.TripInput(item)
-	}
-	return inputs
-}
-
-func toSyncResponse(report service.SyncReport) syncResponse {
-	results := make([]syncResult, len(report.Results))
-	for i, result := range report.Results {
+		if len(item.errors) > 0 {
+			results[i] = syncResult{
+				Index:      i,
+				ExternalID: item.input.ExternalID,
+				Outcome:    string(service.OutcomeFailed),
+				Errors:     item.errors,
+			}
+			continue
+		}
+		result := processed[0]
+		processed = processed[1:]
 		results[i] = syncResult{
-			Index:             result.Index,
+			Index:             i,
 			ExternalID:        result.ExternalID,
 			Outcome:           string(result.Outcome),
 			Reason:            string(result.Reason),
@@ -105,7 +168,11 @@ func toSyncResponse(report service.SyncReport) syncResponse {
 			Errors:            toFieldErrors(result.Errors),
 		}
 	}
-	return syncResponse{Summary: syncSummary(report.Summary), Results: results}
+
+	summary := syncSummary(report.Summary)
+	summary.Received = len(items)
+	summary.Failed += len(items) - len(report.Results)
+	return syncResponse{Summary: summary, Results: results}
 }
 
 func toFieldErrors(errs []domain.FieldError) []fieldError {
