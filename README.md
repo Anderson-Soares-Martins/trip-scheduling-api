@@ -294,7 +294,7 @@ O legado manda horários locais sem offset. Cada um é lido no fuso do seu termi
 
 ## Tempo gasto
 
-Cerca de 2 horas e 30 minutos no total, contra 4 horas planejadas. Medi só o total, não cada tarefa.
+Cerca de 2 horas e 30 minutos, mais 1 hora para validar e fazer ajuste, totalizando 3 horas e 30 minutos, contra 4 horas planejadas. Medi só o total, não cada tarefa.
 
 O plano por tarefa era este:
 
