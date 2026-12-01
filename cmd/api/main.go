@@ -24,7 +24,7 @@ const shutdownTimeout = 10 * time.Second
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := run(logger); err != nil {
-		logger.Error("api encerrada com erro", "error", err)
+		logger.Error("api stopped with error", "error", err)
 		os.Exit(1)
 	}
 }
@@ -40,7 +40,7 @@ func run(logger *slog.Logger) error {
 
 	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
 	if err != nil {
-		return fmt.Errorf("configurar pool do banco: %w", err)
+		return fmt.Errorf("create database pool: %w", err)
 	}
 	defer pool.Close()
 
@@ -48,7 +48,7 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	logger.Info("migrations em dia", "aplicadas_agora", applied)
+	logger.Info("migrations up to date", "applied_now", applied)
 
 	server := &http.Server{
 		Addr:              cfg.HTTPAddr,
@@ -58,7 +58,7 @@ func run(logger *slog.Logger) error {
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.ListenAndServe() }()
-	logger.Info("api no ar", "addr", cfg.HTTPAddr, "min_rest", cfg.MinRest.String())
+	logger.Info("api listening", "addr", cfg.HTTPAddr, "min_rest", cfg.MinRest.String())
 
 	select {
 	case err := <-serveErr:
@@ -66,11 +66,11 @@ func run(logger *slog.Logger) error {
 	case <-ctx.Done():
 	}
 
-	logger.Info("encerrando a api")
+	logger.Info("shutting down api")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
 	if err := server.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return fmt.Errorf("encerrar servidor http: %w", err)
+		return fmt.Errorf("shut down http server: %w", err)
 	}
 	return nil
 }

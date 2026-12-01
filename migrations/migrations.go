@@ -19,11 +19,11 @@ func Up(ctx context.Context, pool *pgxpool.Pool) (int, error) {
 
 	provider, err := goose.NewProvider(goose.DialectPostgres, db, FS)
 	if err != nil {
-		return 0, fmt.Errorf("preparar migrations: %w", err)
+		return 0, fmt.Errorf("create migration provider: %w", err)
 	}
 	results, err := provider.Up(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("aplicar migrations: %w", err)
+		return 0, fmt.Errorf("apply migrations: %w", err)
 	}
 	return len(results), nil
 }

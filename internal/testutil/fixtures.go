@@ -43,7 +43,7 @@ func InsertGarage(t *testing.T, pool *pgxpool.Pool, code string) Garage {
 	garage := Garage{Code: code}
 	err := pool.QueryRow(t.Context(),
 		`INSERT INTO garages (code, name) VALUES ($1, $2) RETURNING id`,
-		code, "Garagem "+code,
+		code, "Garage "+code,
 	).Scan(&garage.ID)
 	require.NoError(t, err)
 	return garage
@@ -51,7 +51,7 @@ func InsertGarage(t *testing.T, pool *pgxpool.Pool, code string) Garage {
 
 func InsertDriver(t *testing.T, pool *pgxpool.Pool, garage Garage, registration string) Driver {
 	t.Helper()
-	driver := Driver{Registration: registration, Name: "Motorista " + registration}
+	driver := Driver{Registration: registration, Name: "Driver " + registration}
 	err := pool.QueryRow(t.Context(),
 		`INSERT INTO drivers (registration, name, garage_id) VALUES ($1, $2, $3) RETURNING id`,
 		registration, driver.Name, garage.ID,
@@ -100,6 +100,6 @@ func InsertTrip(t *testing.T, pool *pgxpool.Pool, trip Trip) int64 {
 		trip.ExternalID, trip.Garage.ID, trip.LineCode, trip.Origin, trip.Destination,
 		trip.Departure, trip.Arrival, trip.Status, trip.SourceUpdatedAt,
 	).Scan(&id)
-	require.NoError(t, err, "inserir viagem %s", trip.ExternalID)
+	require.NoError(t, err, "insert trip %s", trip.ExternalID)
 	return id
 }

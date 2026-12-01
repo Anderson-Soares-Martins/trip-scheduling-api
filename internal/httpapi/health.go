@@ -15,7 +15,7 @@ func healthz(db Pinger, logger *slog.Logger) http.HandlerFunc {
 		defer cancel()
 
 		if err := db.Ping(ctx); err != nil {
-			logger.ErrorContext(ctx, "ping no banco falhou", "error", err)
+			logger.ErrorContext(ctx, "database ping failed", "error", err)
 			writeError(w, http.StatusServiceUnavailable, "database_unavailable", "banco de dados indisponível", nil)
 			return
 		}
