@@ -61,6 +61,7 @@ type FieldError struct {
 const (
 	maxExternalIDLength = 12
 	maxLineCodeLength   = 6
+	databasePrecision   = time.Microsecond
 )
 
 func ValidateTrip(input TripInput, refs References) (Trip, []FieldError) {
@@ -171,7 +172,7 @@ func (v *tripValidator) updatedAt(value string) time.Time {
 	if err != nil {
 		v.reject("updated_at", "obrigatório, em RFC3339 com offset ou Z")
 	}
-	return parsed.UTC()
+	return parsed.UTC().Truncate(databasePrecision)
 }
 
 func isPrintableASCIIWithoutSpaces(value string, maxLength int) bool {

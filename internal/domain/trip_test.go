@@ -157,3 +157,13 @@ func TestValidateTripReturnsEveryErrorOfTheItemTogether(t *testing.T) {
 
 	require.Equal(t, []string{"external_id", "garage_code", "origin", "departure", "status", "updated_at"}, fields(errs))
 }
+
+func TestValidateTripTruncatesUpdatedAtToDatabasePrecision_D24(t *testing.T) {
+	input := validInput()
+	input.UpdatedAt = "2026-11-30T11:05:00.1234567-03:00"
+
+	trip, errs := domain.ValidateTrip(input, references())
+
+	require.Empty(t, errs)
+	require.Equal(t, time.Date(2026, 11, 30, 14, 5, 0, 123456000, time.UTC), trip.SourceUpdatedAt)
+}

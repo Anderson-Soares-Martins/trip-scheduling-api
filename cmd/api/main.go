@@ -14,8 +14,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"escala-viagens/internal/clock"
 	"escala-viagens/internal/config"
 	"escala-viagens/internal/httpapi"
+	"escala-viagens/internal/service"
+	"escala-viagens/internal/store"
 	"escala-viagens/migrations"
 )
 
@@ -51,8 +54,12 @@ func run(logger *slog.Logger) error {
 	logger.Info("migrations up to date", "applied_now", applied)
 
 	server := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.NewHandler(pool, logger),
+		Addr: cfg.HTTPAddr,
+		Handler: httpapi.NewHandler(httpapi.Dependencies{
+			DB:      pool,
+			Service: service.New(store.New(pool), clock.Real{}, cfg.MinRest),
+			Logger:  logger,
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

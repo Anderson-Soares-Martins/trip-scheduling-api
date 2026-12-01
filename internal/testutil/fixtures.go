@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/stretchr/testify/require"
 )
@@ -102,4 +103,96 @@ func InsertTrip(t *testing.T, pool *pgxpool.Pool, trip Trip) int64 {
 	).Scan(&id)
 	require.NoError(t, err, "insert trip %s", trip.ExternalID)
 	return id
+}
+
+func AllocateTrip(t *testing.T, pool *pgxpool.Pool, externalID string, driver Driver, vehicle Vehicle) {
+	t.Helper()
+	tag, err := pool.Exec(t.Context(), `
+		UPDATE trips
+		SET driver_id = $2, vehicle_id = $3, rest_until = arrival_at + interval '8 hours', allocated_at = now()
+		WHERE external_id = $1`,
+		externalID, driver.ID, vehicle.ID,
+	)
+	require.NoError(t, err, "allocate trip %s", externalID)
+	require.EqualValues(t, 1, tag.RowsAffected(), "allocate trip %s", externalID)
+}
+
+func CancelTripLocally(t *testing.T, pool *pgxpool.Pool, externalID string, at time.Time) {
+	t.Helper()
+	tag, err := pool.Exec(t.Context(), `
+		UPDATE trips
+		SET status = 'cancelled', cancelled_at = $2,
+		    driver_id = NULL, vehicle_id = NULL, rest_until = NULL, allocated_at = NULL
+		WHERE external_id = $1`,
+		externalID, at,
+	)
+	require.NoError(t, err, "cancel trip %s", externalID)
+	require.EqualValues(t, 1, tag.RowsAffected(), "cancel trip %s", externalID)
+}
+
+type TripRow struct {
+	ExternalID      string
+	GarageID        int64
+	LineCode        string
+	Origin          string
+	Destination     string
+	DepartureAt     time.Time
+	ArrivalAt       time.Time
+	DepartureLocal  string
+	ArrivalLocal    string
+	Status          string
+	SourceUpdatedAt time.Time
+	DriverID        *int64
+	VehicleID       *int64
+	RestUntil       *time.Time
+	AllocatedAt     *time.Time
+	CancelledAt     *time.Time
+}
+
+func LoadTrip(t *testing.T, pool *pgxpool.Pool, externalID string) TripRow {
+	t.Helper()
+	var row TripRow
+	err := pool.QueryRow(t.Context(), `
+		SELECT external_id, garage_id, line_code, origin, destination,
+		       departure_at, arrival_at, departure_local::text, arrival_local::text,
+		       status, source_updated_at, driver_id, vehicle_id, rest_until, allocated_at, cancelled_at
+		FROM trips WHERE external_id = $1`,
+		externalID,
+	).Scan(
+		&row.ExternalID, &row.GarageID, &row.LineCode, &row.Origin, &row.Destination,
+		&row.DepartureAt, &row.ArrivalAt, &row.DepartureLocal, &row.ArrivalLocal,
+		&row.Status, &row.SourceUpdatedAt, &row.DriverID, &row.VehicleID, &row.RestUntil, &row.AllocatedAt, &row.CancelledAt,
+	)
+	require.NoError(t, err, "load trip %s", externalID)
+	row.DepartureAt = row.DepartureAt.UTC()
+	row.ArrivalAt = row.ArrivalAt.UTC()
+	row.SourceUpdatedAt = row.SourceUpdatedAt.UTC()
+	row.RestUntil = utcOrNil(row.RestUntil)
+	row.AllocatedAt = utcOrNil(row.AllocatedAt)
+	row.CancelledAt = utcOrNil(row.CancelledAt)
+	return row
+}
+
+func DumpTrips(t *testing.T, pool *pgxpool.Pool) []string {
+	t.Helper()
+	rows, err := pool.Query(t.Context(), `SELECT to_jsonb(trips)::text FROM trips ORDER BY id`)
+	require.NoError(t, err)
+	dump, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	require.NoError(t, err)
+	return dump
+}
+
+func CountTrips(t *testing.T, pool *pgxpool.Pool) int {
+	t.Helper()
+	var count int
+	require.NoError(t, pool.QueryRow(t.Context(), `SELECT count(*) FROM trips`).Scan(&count))
+	return count
+}
+
+func utcOrNil(value *time.Time) *time.Time {
+	if value == nil {
+		return nil
+	}
+	utc := value.UTC()
+	return &utc
 }

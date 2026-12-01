@@ -41,3 +41,6 @@ export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}
 | ID | Decisão | Alternativa considerada |
 | --- | --- | --- |
 | D23 | `GET /healthz` responde 503 `database_unavailable` quando o ping no banco falha, com timeout de 2s. | 500, que sinaliza erro do serviço e não indisponibilidade de dependência. |
+| D24 | `updated_at` é truncado para microssegundos, a precisão do `timestamptz`. Reenviar o mesmo valor com nanossegundos continua `same_version`. | Comparar com a precisão recebida, o que faria todo reenvio virar `updated`. |
+| D25 | Erro inesperado no meio de um lote responde 500 genérico (`internal_error`) e loga o detalhe. Os itens anteriores já estão gravados, cada um na sua transação (D10), e reenviar o lote é seguro porque o sync é idempotente. | Desfazer o lote inteiro, o que contradiz D10. |
+| D26 | Corpo do sync: `{"trips": []}` responde 200 com zeros. JSON malformado, `trips` ausente ou `null`, tipo errado em qualquer item, dado depois do JSON ou corpo acima de 2 MiB → 400 `invalid_body`. Mais de 1000 itens → 400 `too_many_trips`. | Tipo errado como `failed` só daquele item; 413 para corpo grande, status fora da tabela de erros. |

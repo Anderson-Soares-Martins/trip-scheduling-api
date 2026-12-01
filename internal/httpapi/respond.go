@@ -2,6 +2,10 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
 	"net/http"
 )
 
@@ -23,4 +27,40 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 
 func writeError(w http.ResponseWriter, status int, code, message string, details any) {
 	writeJSON(w, status, errorEnvelope{Error: errorBody{Code: code, Message: message, Details: details}})
+}
+
+func writeInternalError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error) {
+	logger.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "error", err)
+	writeError(w, http.StatusInternalServerError, "internal_error", "erro interno", nil)
+}
+
+var errTrailingData = errors.New("body has data after the JSON value")
+
+func decodeJSON(w http.ResponseWriter, r *http.Request, maxBytes int64, target any) error {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBytes))
+	if err := decoder.Decode(target); err != nil {
+		return err
+	}
+	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		return errTrailingData
+	}
+	return nil
+}
+
+func writeInvalidBody(w http.ResponseWriter, err error, expected string) {
+	var (
+		tooLarge  *http.MaxBytesError
+		wrongType *json.UnmarshalTypeError
+	)
+	switch {
+	case errors.As(err, &tooLarge):
+		writeError(w, http.StatusBadRequest, "invalid_body",
+			fmt.Sprintf("corpo inválido: maior que %d bytes", tooLarge.Limit), nil)
+	case errors.As(err, &wrongType):
+		writeError(w, http.StatusBadRequest, "invalid_body",
+			fmt.Sprintf("corpo inválido: o campo %s não aceita %s", wrongType.Field, wrongType.Value),
+			map[string]string{"field": wrongType.Field})
+	default:
+		writeError(w, http.StatusBadRequest, "invalid_body", "corpo inválido: esperado JSON no formato "+expected, nil)
+	}
 }
