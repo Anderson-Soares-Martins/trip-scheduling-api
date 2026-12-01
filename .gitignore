@@ -1,0 +1,7 @@
+/api
+/bin/
+*.test
+*.out
+coverage.*
+.env
+.DS_Store
