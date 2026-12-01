@@ -49,6 +49,10 @@ func (failingService) CancelTrip(context.Context, string) (domain.TripView, erro
 	return domain.TripView{}, errors.New("connection reset by peer")
 }
 
+func (failingService) DailySchedule(context.Context, string, time.Time) ([]domain.TripView, error) {
+	return nil, errors.New("connection reset by peer")
+}
+
 func newAPI(t *testing.T) (http.Handler, *pgxpool.Pool) {
 	t.Helper()
 	pool := testutil.DB(t)

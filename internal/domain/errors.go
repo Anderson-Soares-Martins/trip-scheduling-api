@@ -71,3 +71,7 @@ func withConflictingTrip(err *Error, conflictingTrip string) *Error {
 	}
 	return err
 }
+
+func ErrGarageNotFound(code string) *Error {
+	return &Error{Kind: KindNotFound, Code: "garage_not_found", Message: fmt.Sprintf("garagem %s não existe", code)}
+}
