@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	"escala-viagens/internal/clock"
-	"escala-viagens/internal/store"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/clock"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/store"
 )
 
 type Service struct {

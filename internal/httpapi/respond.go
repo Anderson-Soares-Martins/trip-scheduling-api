@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 type errorEnvelope struct {

@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 func references() domain.References {

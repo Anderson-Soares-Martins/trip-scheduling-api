@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 type StoredTrip struct {

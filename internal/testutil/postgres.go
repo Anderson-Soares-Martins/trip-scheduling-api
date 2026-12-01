@@ -13,7 +13,7 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"escala-viagens/migrations"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/migrations"
 )
 
 const postgresImage = "postgres:16-alpine"
@@ -28,9 +28,9 @@ func Main(m *testing.M) int {
 
 	ctx := context.Background()
 	container, err := postgres.Run(ctx, postgresImage,
-		postgres.WithDatabase("escala"),
-		postgres.WithUsername("escala"),
-		postgres.WithPassword("escala"),
+		postgres.WithDatabase("scheduling"),
+		postgres.WithUsername("scheduling"),
+		postgres.WithPassword("scheduling"),
 		postgres.BasicWaitStrategies(),
 	)
 	defer func() {

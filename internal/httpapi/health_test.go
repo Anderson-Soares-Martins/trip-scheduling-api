@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/httpapi"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/httpapi"
 )
 
 func TestHealthzReturnsOKWhenDatabaseAnswersPing(t *testing.T) {

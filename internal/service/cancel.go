@@ -3,8 +3,8 @@ package service
 import (
 	"context"
 
-	"escala-viagens/internal/domain"
-	"escala-viagens/internal/store"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/store"
 )
 
 func (s *Service) CancelTrip(ctx context.Context, externalID string) (domain.TripView, error) {

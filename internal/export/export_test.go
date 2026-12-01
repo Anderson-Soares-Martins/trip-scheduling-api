@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 func mustLoadLocation(name string) *time.Location {
@@ -124,7 +124,7 @@ func TestBuildRejectsValuesThatDoNotFitInsteadOfTruncating_D17(t *testing.T) {
 		want   error
 	}{
 		{"external_id longer than 12", header, func(v *domain.TripView) { v.ExternalID = "V202612010011" }, ErrOverflow},
-		{"non-ASCII external_id", header, func(v *domain.TripView) { v.ExternalID = "VIAGEMÇ" }, ErrNotASCII},
+		{"non-ASCII external_id", header, func(v *domain.TripView) { v.ExternalID = "TRIPÇ" }, ErrNotASCII},
 		{"line code longer than 6", header, func(v *domain.TripView) { v.LineCode = "L102030" }, ErrOverflow},
 		{"registration longer than 8", header, func(v *domain.TripView) { v.Allocation.DriverRegistration = "123456789" }, ErrOverflow},
 		{"registration with letters", header, func(v *domain.TripView) { v.Allocation.DriverRegistration = "12A45" }, ErrNotDigits},

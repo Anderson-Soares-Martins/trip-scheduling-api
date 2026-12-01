@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/domain"
-	"escala-viagens/internal/testutil"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/testutil"
 )
 
 var december1 = time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)

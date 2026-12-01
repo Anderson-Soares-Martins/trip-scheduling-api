@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"escala-viagens/internal/domain"
-	"escala-viagens/internal/store"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/store"
 )
 
 const maxAllocationAttempts = 5

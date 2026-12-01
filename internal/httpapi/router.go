@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"escala-viagens/internal/domain"
-	"escala-viagens/internal/service"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/service"
 )
 
 type Pinger interface {

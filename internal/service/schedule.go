@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 func (s *Service) DailySchedule(ctx context.Context, garageCode string, date time.Time) ([]domain.TripView, error) {

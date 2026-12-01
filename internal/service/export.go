@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"escala-viagens/internal/export"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/export"
 )
 
 func (s *Service) ExportSchedule(ctx context.Context, garageCode string, date time.Time) ([]byte, error) {

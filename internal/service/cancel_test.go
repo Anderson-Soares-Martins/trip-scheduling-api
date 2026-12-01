@@ -6,11 +6,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/clock"
-	"escala-viagens/internal/domain"
-	"escala-viagens/internal/service"
-	"escala-viagens/internal/store"
-	"escala-viagens/internal/testutil"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/clock"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/service"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/store"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/testutil"
 )
 
 func (f fixture) cancelAt(t *testing.T, externalID string, at time.Time) domain.TripView {

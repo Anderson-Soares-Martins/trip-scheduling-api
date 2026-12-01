@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/clock"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/clock"
 )
 
 func TestFixedAlwaysReturnsTheSameInstant(t *testing.T) {

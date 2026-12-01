@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/testutil"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/testutil"
 )
 
 func TestDailyScheduleOfTheSeedDay_D02_D14_D15(t *testing.T) {

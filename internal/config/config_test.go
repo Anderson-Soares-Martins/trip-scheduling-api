@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/config"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/config"
 )
 
 func environment(values map[string]string) func(string) string {
@@ -18,7 +18,7 @@ func TestLoadUsesDefaultsWhenVariablesAreUnset(t *testing.T) {
 
 	require.NoError(t, err)
 	require.Equal(t, config.Config{
-		DatabaseURL: "postgres://escala:escala@db:5432/escala?sslmode=disable",
+		DatabaseURL: "postgres://scheduling:scheduling@db:5432/scheduling?sslmode=disable",
 		HTTPAddr:    ":8080",
 		MinRest:     8 * time.Hour,
 	}, cfg)

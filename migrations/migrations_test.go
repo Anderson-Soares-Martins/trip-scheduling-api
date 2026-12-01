@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/testutil"
-	"escala-viagens/migrations"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/testutil"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/migrations"
 )
 
 func TestMain(m *testing.M) {

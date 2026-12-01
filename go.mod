@@ -1,4 +1,4 @@
-module escala-viagens
+module github.com/Anderson-Soares-Martins/trip-scheduling-api
 
 go 1.27.4
 

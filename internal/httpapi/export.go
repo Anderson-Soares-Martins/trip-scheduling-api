@@ -21,7 +21,7 @@ func exportSchedule(svc Service, logger *slog.Logger) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=us-ascii")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="escala_%s_%s.txt"`, garageCode, date.Format("20060102")))
+		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="schedule_%s_%s.txt"`, garageCode, date.Format("20060102")))
 		w.Header().Set("Content-Length", strconv.Itoa(len(file)))
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(file)

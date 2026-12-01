@@ -3,7 +3,7 @@ package httpapi
 import (
 	"time"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 type tripResponse struct {

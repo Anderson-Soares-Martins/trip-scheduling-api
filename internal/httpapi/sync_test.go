@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/testutil"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/testutil"
 )
 
 const syncBatch = `{"trips": [

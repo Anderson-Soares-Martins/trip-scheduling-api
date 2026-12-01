@@ -8,11 +8,11 @@ Serviço em Go e PostgreSQL que recebe viagens do sistema legado, aloca motorist
 docker compose up --build
 ```
 
-A API escuta em `http://localhost:8080`. O banco não publica porta no host, para não colidir com um Postgres local na 5432; para consultá-lo, use `docker compose exec db psql -U escala escala`. Para zerar o banco: `docker compose down -v`.
+A API escuta em `http://localhost:8080`. O banco não publica porta no host, para não colidir com um Postgres local na 5432; para consultá-lo, use `docker compose exec db psql -U scheduling scheduling`. Para zerar o banco: `docker compose down -v`.
 
 | Variável | Padrão | Uso |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgres://escala:escala@db:5432/escala?sslmode=disable` | Conexão com o banco |
+| `DATABASE_URL` | `postgres://scheduling:scheduling@db:5432/scheduling?sslmode=disable` | Conexão com o banco |
 | `HTTP_ADDR` | `:8080` | Endereço do servidor |
 | `MIN_REST` | `8h` | Descanso mínimo do motorista, no formato de `time.ParseDuration`; zero é aceito, negativo não |
 
@@ -41,7 +41,7 @@ Outros comandos úteis:
 
 ```bash
 go test -race -count=20 -run Concurrent ./internal/service   # alocações simultâneas, 20 vezes seguidas
-make golden                                                  # regrava internal/httpapi/testdata/escala_GAR01_20261201.txt
+make golden                                                  # regrava internal/httpapi/testdata/schedule_GAR01_20261201.txt
 ```
 
 Os nomes dos testes citam a decisão que cobrem (`TestAllocateDriverRestBetweenTrips_D06_D07`), então `go test -run D28 ./...` roda os testes de uma decisão.
@@ -150,7 +150,7 @@ Data ausente ou inválida → 400 `invalid_date`; garagem inexistente → 404 `g
 ### `GET /garages/{code}/export?date=AAAA-MM-DD`
 
 ```bash
-curl -s -OJ 'localhost:8080/garages/GAR01/export?date=2026-12-01'   # salva escala_GAR01_20261201.txt
+curl -s -OJ 'localhost:8080/garages/GAR01/export?date=2026-12-01'   # salva schedule_GAR01_20261201.txt
 ```
 
 Depois dos exemplos acima, o arquivo é este (linhas de 80 caracteres, brancos à direita omitidos aqui; o horário de geração no cabeçalho vem do relógio, em UTC):
@@ -166,7 +166,7 @@ Depois dos exemplos acima, o arquivo é este (linhas de 80 caracteres, brancos �
 9000006000002000003
 ```
 
-`Content-Type: text/plain; charset=us-ascii` e `Content-Disposition: attachment; filename="escala_GAR01_20261201.txt"`. O arquivo de referência do teste (seed com só a V20261201001 alocada e relógio fixo) está em `internal/httpapi/testdata/escala_GAR01_20261201.txt`.
+`Content-Type: text/plain; charset=us-ascii` e `Content-Disposition: attachment; filename="schedule_GAR01_20261201.txt"`. O arquivo de referência do teste (seed com só a V20261201001 alocada e relógio fixo) está em `internal/httpapi/testdata/schedule_GAR01_20261201.txt`.
 
 ## Decisões
 

@@ -22,7 +22,7 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 
 	return Config{
-		DatabaseURL: valueOr(getenv("DATABASE_URL"), "postgres://escala:escala@db:5432/escala?sslmode=disable"),
+		DatabaseURL: valueOr(getenv("DATABASE_URL"), "postgres://scheduling:scheduling@db:5432/scheduling?sslmode=disable"),
 		HTTPAddr:    valueOr(getenv("HTTP_ADDR"), ":8080"),
 		MinRest:     minRest,
 	}, nil

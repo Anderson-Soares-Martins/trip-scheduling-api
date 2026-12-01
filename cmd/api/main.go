@@ -14,12 +14,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"escala-viagens/internal/clock"
-	"escala-viagens/internal/config"
-	"escala-viagens/internal/httpapi"
-	"escala-viagens/internal/service"
-	"escala-viagens/internal/store"
-	"escala-viagens/migrations"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/clock"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/config"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/httpapi"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/service"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/store"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/migrations"
 )
 
 const shutdownTimeout = 10 * time.Second

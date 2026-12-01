@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"escala-viagens/internal/testutil"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/testutil"
 )
 
 var updateGolden = flag.Bool("update", false, "rewrite the golden files in testdata")
@@ -20,13 +20,13 @@ func TestExportOfTheSeedDayMatchesTheGoldenFile_D16(t *testing.T) {
 	testutil.Reseed(t, pool)
 	require.Equal(t, http.StatusOK,
 		post(t, handler, "/trips/V20261201001/allocate", `{"driver_registration": "12345", "vehicle_prefix": "40512"}`).Code)
-	golden := filepath.Join("testdata", "escala_GAR01_20261201.txt")
+	golden := filepath.Join("testdata", "schedule_GAR01_20261201.txt")
 
 	response := get(t, handler, "/garages/GAR01/export?date=2026-12-01")
 
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	require.Equal(t, "text/plain; charset=us-ascii", response.Header().Get("Content-Type"))
-	require.Equal(t, `attachment; filename="escala_GAR01_20261201.txt"`, response.Header().Get("Content-Disposition"))
+	require.Equal(t, `attachment; filename="schedule_GAR01_20261201.txt"`, response.Header().Get("Content-Disposition"))
 	if *updateGolden {
 		require.NoError(t, os.WriteFile(golden, response.Body.Bytes(), 0o644))
 	}
@@ -42,7 +42,7 @@ func TestExportOfADayWithoutTripsHasOnlyHeaderAndFooter_D16(t *testing.T) {
 	response := get(t, handler, "/garages/GAR02/export?date=2026-12-05")
 
 	require.Equal(t, http.StatusOK, response.Code)
-	require.Equal(t, `attachment; filename="escala_GAR02_20261205.txt"`, response.Header().Get("Content-Disposition"))
+	require.Equal(t, `attachment; filename="schedule_GAR02_20261205.txt"`, response.Header().Get("Content-Disposition"))
 	require.Equal(t,
 		"1GAR02 2026120520261201150000"+strings.Repeat(" ", 51)+"\n"+
 			"9000000000000000000"+strings.Repeat(" ", 61)+"\n",

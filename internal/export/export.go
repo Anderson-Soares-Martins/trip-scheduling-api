@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"escala-viagens/internal/domain"
+	"github.com/Anderson-Soares-Martins/trip-scheduling-api/internal/domain"
 )
 
 const (
