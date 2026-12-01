@@ -15,6 +15,7 @@ type Pinger interface {
 
 type Service interface {
 	SyncTrips(ctx context.Context, inputs []domain.TripInput) (service.SyncReport, error)
+	AllocateTrip(ctx context.Context, externalID, registration, prefix string) (domain.TripView, error)
 }
 
 type Dependencies struct {
@@ -27,5 +28,6 @@ func NewHandler(deps Dependencies) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz(deps.DB, deps.Logger))
 	mux.HandleFunc("POST /sync/trips", syncTrips(deps.Service, deps.Logger))
+	mux.HandleFunc("POST /trips/{id}/allocate", allocateTrip(deps.Service, deps.Logger))
 	return mux
 }

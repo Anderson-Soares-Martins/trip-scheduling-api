@@ -7,6 +7,8 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+
+	"escala-viagens/internal/domain"
 )
 
 type errorEnvelope struct {
@@ -63,4 +65,28 @@ func writeInvalidBody(w http.ResponseWriter, err error, expected string) {
 	default:
 		writeError(w, http.StatusBadRequest, "invalid_body", "corpo inválido: esperado JSON no formato "+expected, nil)
 	}
+}
+
+var statusByKind = map[domain.ErrorKind]int{
+	domain.KindNotFound: http.StatusNotFound,
+	domain.KindConflict: http.StatusConflict,
+	domain.KindInvalid:  http.StatusUnprocessableEntity,
+}
+
+func writeServiceError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err error) {
+	var domainErr *domain.Error
+	if !errors.As(err, &domainErr) {
+		writeInternalError(w, r, logger, err)
+		return
+	}
+	status, known := statusByKind[domainErr.Kind]
+	if !known {
+		writeInternalError(w, r, logger, err)
+		return
+	}
+	var details any
+	if len(domainErr.Details) > 0 {
+		details = domainErr.Details
+	}
+	writeError(w, status, domainErr.Code, domainErr.Message, details)
 }
