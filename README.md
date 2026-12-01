@@ -12,11 +12,11 @@ docker compose up --build
 
 A API escuta em `http://localhost:8080`. O banco não publica porta no host, para não colidir com um Postgres local na 5432; para consultá-lo, use `docker compose exec db psql -U scheduling scheduling`. Para zerar o banco: `docker compose down -v`.
 
-| Variável | Padrão | Uso |
-| --- | --- | --- |
-| `DATABASE_URL` | `postgres://scheduling:scheduling@db:5432/scheduling?sslmode=disable` | Conexão com o banco |
-| `HTTP_ADDR` | `:8080` | Endereço do servidor |
-| `MIN_REST` | `8h` | Descanso mínimo do motorista, no formato de `time.ParseDuration`; zero é aceito, negativo não |
+| Variável       | Padrão                                                                | Uso                                                                                           |
+| -------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `DATABASE_URL` | `postgres://scheduling:scheduling@db:5432/scheduling?sslmode=disable` | Conexão com o banco                                                                           |
+| `HTTP_ADDR`    | `:8080`                                                               | Endereço do servidor                                                                          |
+| `MIN_REST`     | `8h`                                                                  | Descanso mínimo do motorista, no formato de `time.ParseDuration`; zero é aceito, negativo não |
 
 ```bash
 curl -i http://localhost:8080/healthz
@@ -37,7 +37,6 @@ O testcontainers-go não lê o contexto do Docker CLI. Por isso o `make test` us
 ```bash
 export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
 ```
-
 
 Outros comandos úteis:
 
@@ -75,13 +74,36 @@ curl -s -X POST localhost:8080/sync/trips -H 'Content-Type: application/json' -d
 ```
 
 ```json
-{"summary": {"received": 3, "created": 1, "updated": 0, "ignored": 1, "failed": 1},
- "results": [
-  {"index": 0, "external_id": "V20261201006", "outcome": "created"},
-  {"index": 1, "external_id": "V20261201002", "outcome": "ignored", "reason": "same_version"},
-  {"index": 2, "external_id": "V20261201007", "outcome": "failed", "errors": [
-    {"field": "origin", "message": "terminal XYZ não existe"},
-    {"field": "departure", "message": "envie o horário local do terminal sem offset, no formato 2006-01-02T15:04:05"}]}]}
+{
+  "summary": {
+    "received": 3,
+    "created": 1,
+    "updated": 0,
+    "ignored": 1,
+    "failed": 1
+  },
+  "results": [
+    { "index": 0, "external_id": "V20261201006", "outcome": "created" },
+    {
+      "index": 1,
+      "external_id": "V20261201002",
+      "outcome": "ignored",
+      "reason": "same_version"
+    },
+    {
+      "index": 2,
+      "external_id": "V20261201007",
+      "outcome": "failed",
+      "errors": [
+        { "field": "origin", "message": "terminal XYZ não existe" },
+        {
+          "field": "departure",
+          "message": "envie o horário local do terminal sem offset, no formato 2006-01-02T15:04:05"
+        }
+      ]
+    }
+  ]
+}
 ```
 
 Quando uma atualização remove uma alocação (D11, D12), o item traz `"allocation_removed": true`.
@@ -96,11 +118,21 @@ curl -s -X POST localhost:8080/trips/V20261201001/allocate -H 'Content-Type: app
 ```
 
 ```json
-{"external_id": "V20261201001", "line_code": "L1020",
- "origin": {"code": "CBA", "city": "Cuiabá"}, "destination": {"code": "GYN", "city": "Goiânia"},
- "departure": "2026-12-01T20:00:00-04:00", "arrival": "2026-12-02T11:00:00-03:00",
- "status": "scheduled", "allocation_status": "allocated",
- "allocation": {"driver_registration": "12345", "driver_name": "João Silva", "vehicle_prefix": "40512"}}
+{
+  "external_id": "V20261201001",
+  "line_code": "L1020",
+  "origin": { "code": "CBA", "city": "Cuiabá" },
+  "destination": { "code": "GYN", "city": "Goiânia" },
+  "departure": "2026-12-01T20:00:00-04:00",
+  "arrival": "2026-12-02T11:00:00-03:00",
+  "status": "scheduled",
+  "allocation_status": "allocated",
+  "allocation": {
+    "driver_registration": "12345",
+    "driver_name": "João Silva",
+    "vehicle_prefix": "40512"
+  }
+}
 ```
 
 O mesmo motorista na V20261201004 (CBA 23:30, que se sobrepõe à V20261201001) responde 409:
@@ -111,8 +143,13 @@ curl -s -X POST localhost:8080/trips/V20261201004/allocate -H 'Content-Type: app
 ```
 
 ```json
-{"error": {"code": "driver_conflict", "message": "motorista 12345 já está em outra viagem nesse horário",
-           "details": {"conflicting_trip": "V20261201001"}}}
+{
+  "error": {
+    "code": "driver_conflict",
+    "message": "motorista 12345 já está em outra viagem nesse horário",
+    "details": { "conflicting_trip": "V20261201001" }
+  }
+}
 ```
 
 Os outros erros são `vehicle_conflict` e `driver_rest_violation` (409), `trip_cancelled` (409), `trip_not_found` (404), `driver_not_found`, `vehicle_not_found`, `driver_garage_mismatch`, `vehicle_garage_mismatch` e `invalid_body` com formato inválido (422), e `invalid_body` com JSON malformado (400).
@@ -124,10 +161,17 @@ curl -s -X POST localhost:8080/trips/V20261201002/cancel
 ```
 
 ```json
-{"external_id": "V20261201002", "line_code": "L1021",
- "origin": {"code": "GYN", "city": "Goiânia"}, "destination": {"code": "CBA", "city": "Cuiabá"},
- "departure": "2026-12-01T08:00:00-03:00", "arrival": "2026-12-01T21:00:00-04:00",
- "status": "cancelled", "allocation_status": "cancelled", "allocation": null}
+{
+  "external_id": "V20261201002",
+  "line_code": "L1021",
+  "origin": { "code": "GYN", "city": "Goiânia" },
+  "destination": { "code": "CBA", "city": "Cuiabá" },
+  "departure": "2026-12-01T08:00:00-03:00",
+  "arrival": "2026-12-01T21:00:00-04:00",
+  "status": "cancelled",
+  "allocation_status": "cancelled",
+  "allocation": null
+}
 ```
 
 Cancelar de novo responde 200 com o mesmo corpo (D13).
@@ -139,12 +183,24 @@ curl -s 'localhost:8080/garages/GAR01/daily-schedule?date=2026-12-01'
 ```
 
 ```json
-{"garage": "GAR01", "date": "2026-12-01", "trips": [
-  {"external_id": "V20261201003", "line_code": "L2030",
-   "origin": {"code": "BSB", "city": "Brasília"}, "destination": {"code": "GYN", "city": "Goiânia"},
-   "departure": "2026-12-01T06:00:00-03:00", "arrival": "2026-12-01T09:30:00-03:00",
-   "status": "scheduled", "allocation_status": "pending", "allocation": null},
-  "... V20261201002 (cancelada acima), V20261201005 (cancelada no seed), V20261201006 (criada pelo sync), V20261201001 (alocada), V20261201004"]}
+{
+  "garage": "GAR01",
+  "date": "2026-12-01",
+  "trips": [
+    {
+      "external_id": "V20261201003",
+      "line_code": "L2030",
+      "origin": { "code": "BSB", "city": "Brasília" },
+      "destination": { "code": "GYN", "city": "Goiânia" },
+      "departure": "2026-12-01T06:00:00-03:00",
+      "arrival": "2026-12-01T09:30:00-03:00",
+      "status": "scheduled",
+      "allocation_status": "pending",
+      "allocation": null
+    },
+    "... V20261201002 (cancelada acima), V20261201005 (cancelada no seed), V20261201006 (criada pelo sync), V20261201001 (alocada), V20261201004"
+  ]
+}
 ```
 
 Data ausente ou inválida → 400 `invalid_date`; garagem inexistente → 404 `garage_not_found`; dia sem viagens → `"trips": []`.
@@ -174,39 +230,39 @@ Depois dos exemplos acima, o arquivo é este (linhas de 80 caracteres, brancos �
 
 Ambiguidades do enunciado e escolhas de implementação. D01–D22 foram tomadas no planejamento, antes do código; D23 em diante surgiram durante a implementação. Os testes citam no nome as decisões que cobrem; só a D18, que é de modelagem, não tem teste próprio.
 
-| ID | Decisão | Alternativa considerada |
-| --- | --- | --- |
-| D01 | O `{id}` das rotas `/trips/{id}/...` é o `external_id`. | Id interno do banco, que o legado e o despachante não conhecem. |
-| D02 | Guardar o instante (`timestamptz`) e o relógio local recebido (`timestamp`). Comparações usam o instante; filtro por dia e exibição usam o local. | Guardar só o instante e calcular o dia local com `AT TIME ZONE` em toda consulta. |
-| D03 | `departure`/`arrival` sem offset são obrigatórios; com offset, o item é rejeitado. Horário inexistente por horário de verão segue a normalização do Go; hoje nenhum terminal tem horário de verão. | Aceitar offset quando vier e ignorar o fuso do terminal. |
-| D04 | Validar `arrival > departure` sobre os instantes. Ex.: BSB 10:00 → MAO 09:30 é válida (30 min reais). | Comparar as strings locais, o que rejeita viagens válidas. |
-| D05 | Concorrência garantida por exclusion constraints (`btree_gist`) e `FOR UPDATE` na linha da viagem. | `FOR UPDATE` nas linhas de motorista e veículo + checagem na aplicação; ou `SERIALIZABLE` com retry. |
-| D06 | O descanso é gravado por alocação em `rest_until = arrival_at + MIN_REST`. Mudar a configuração não reavalia alocações existentes. | Calcular o descanso em tempo de consulta, o que impede usar a constraint. |
-| D07 | Intervalos semiabertos: descanso de exatamente `MIN_REST` é permitido; o veículo pode partir no instante em que chegou. | Exigir folga estritamente maior. |
-| D08 | Motorista e veículo precisam ser da mesma garagem da viagem. | Permitir qualquer garagem (empréstimo entre garagens). |
-| D09 | Só `updated_at` estritamente maior sobrescreve. Igual é ignorado, mesmo com conteúdo diferente. | Desempatar por conteúdo ou aceitar igual como sobrescrita. |
-| D10 | Uma transação por item; resposta 200 com resultado por item; 400 só para corpo inválido; no máximo 1000 itens por lote. | Lote inteiro numa transação com savepoints; status 207 Multi-Status. |
-| D11 | Sincronização que muda horário, origem, destino ou garagem de uma viagem alocada remove a alocação e avisa no resultado. | Manter a alocação se ela continuar válida e só remover em caso de conflito. |
-| D12 | Sincronização com `cancelled` libera a alocação. Versão mais nova com `scheduled` reativa uma viagem cancelada, que volta como pendente. | Cancelamento como estado final, que nunca é reativado. |
-| D13 | Cancelamento local é idempotente e não altera `source_updated_at`; uma versão mais nova do legado prevalece. | Tratar o cancelamento local como versão nova, o que bloqueia o legado. |
-| D14 | Escala do dia inclui canceladas; ordem pelo instante de partida, desempate por `external_id`. | Ordenar pelo horário local, que mistura fusos. |
-| D15 | Horários da escala em RFC3339 com o offset local (`2026-12-01T20:00:00-04:00`). | Horário local sem offset, que perde informação. |
-| D16 | Toda linha do arquivo termina com `\n`, inclusive o rodapé. Dia sem viagens gera cabeçalho e rodapé com zeros. | Sem quebra após a última linha; 404 para dia vazio. |
-| D17 | Arquivo só em ASCII. Tamanhos validados na entrada; o formatador retorna erro em vez de truncar. | Truncar silenciosamente. |
-| D18 | A alocação fica em colunas de `trips`. | Tabela `allocations` separada, com histórico e espaço para dois motoristas por viagem. |
-| D19 | Alocar viagem no passado é permitido. | Bloquear alocação após a partida. |
-| D20 | Continuidade geográfica (veículo sair de onde chegou) fica fora do escopo. | Exigir origem da próxima = destino da anterior. |
-| D21 | `external_id` repetido no mesmo lote é processado na ordem do array; vence o maior `updated_at`. | Rejeitar o lote ou os duplicados. |
-| D22 | Motorista ou veículo inexistente no corpo → 422; recurso inexistente na URL → 404. | 404 para os dois casos. |
-| D23 | `GET /healthz` responde 503 `database_unavailable` quando o ping no banco falha, com timeout de 2s. | 500, que sinaliza erro do serviço e não indisponibilidade de dependência. |
-| D24 | `updated_at` é truncado para microssegundos, a precisão do `timestamptz`. Reenviar o mesmo valor com nanossegundos continua `same_version`. | Comparar com a precisão recebida, o que faria todo reenvio virar `updated`. |
-| D25 | Erro inesperado no meio de um lote responde 500 genérico (`internal_error`) e loga o detalhe. Os itens anteriores já estão gravados, cada um na sua transação (D10), e reenviar o lote é seguro porque o sync é idempotente. | Desfazer o lote inteiro, o que contradiz D10. |
-| D26 | Corpo do sync: `{"trips": []}` responde 200 com zeros. JSON malformado, `trips` ausente ou `null`, tipo errado em qualquer item, dado depois do JSON ou corpo acima de 2 MiB → 400 `invalid_body`. Mais de 1000 itens → 400 `too_many_trips`. | Tipo errado como `failed` só daquele item; 413 para corpo grande, status fora da tabela de erros. |
-| D27 | Repetir exatamente a mesma alocação (mesmo motorista, veículo e descanso) responde 200 sem tocar na linha: `allocated_at` e `updated_at` ficam os da primeira vez. | Regravar a linha a cada repetição, mudando `allocated_at`. |
+| ID  | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Alternativa considerada                                                                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D01 | O `{id}` das rotas `/trips/{id}/...` é o `external_id`.                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Id interno do banco, que o legado e o despachante não conhecem.                                                                                   |
+| D02 | Guardar o instante (`timestamptz`) e o relógio local recebido (`timestamp`). Comparações usam o instante; filtro por dia e exibição usam o local.                                                                                                                                                                                                                                                                                                                                                                     | Guardar só o instante e calcular o dia local com `AT TIME ZONE` em toda consulta.                                                                 |
+| D03 | `departure`/`arrival` sem offset são obrigatórios; com offset, o item é rejeitado. Horário inexistente por horário de verão segue a normalização do Go; hoje nenhum terminal tem horário de verão.                                                                                                                                                                                                                                                                                                                    | Aceitar offset quando vier e ignorar o fuso do terminal.                                                                                          |
+| D04 | Validar `arrival > departure` sobre os instantes. Ex.: BSB 10:00 → MAO 09:30 é válida (30 min reais).                                                                                                                                                                                                                                                                                                                                                                                                                 | Comparar as strings locais, o que rejeita viagens válidas.                                                                                        |
+| D05 | Concorrência garantida por exclusion constraints (`btree_gist`) e `FOR UPDATE` na linha da viagem.                                                                                                                                                                                                                                                                                                                                                                                                                    | `FOR UPDATE` nas linhas de motorista e veículo + checagem na aplicação; ou `SERIALIZABLE` com retry.                                              |
+| D06 | O descanso é gravado por alocação em `rest_until = arrival_at + MIN_REST`. Mudar a configuração não reavalia alocações existentes.                                                                                                                                                                                                                                                                                                                                                                                    | Calcular o descanso em tempo de consulta, o que impede usar a constraint.                                                                         |
+| D07 | Intervalos semiabertos: descanso de exatamente `MIN_REST` é permitido; o veículo pode partir no instante em que chegou.                                                                                                                                                                                                                                                                                                                                                                                               | Exigir folga estritamente maior.                                                                                                                  |
+| D08 | Motorista e veículo precisam ser da mesma garagem da viagem.                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Permitir qualquer garagem (empréstimo entre garagens).                                                                                            |
+| D09 | Só `updated_at` estritamente maior sobrescreve. Igual é ignorado, mesmo com conteúdo diferente.                                                                                                                                                                                                                                                                                                                                                                                                                       | Desempatar por conteúdo ou aceitar igual como sobrescrita.                                                                                        |
+| D10 | Uma transação por item; resposta 200 com resultado por item; 400 só para corpo inválido; no máximo 1000 itens por lote.                                                                                                                                                                                                                                                                                                                                                                                               | Lote inteiro numa transação com savepoints; status 207 Multi-Status.                                                                              |
+| D11 | Sincronização que muda horário, origem, destino ou garagem de uma viagem alocada remove a alocação e avisa no resultado.                                                                                                                                                                                                                                                                                                                                                                                              | Manter a alocação se ela continuar válida e só remover em caso de conflito.                                                                       |
+| D12 | Sincronização com `cancelled` libera a alocação. Versão mais nova com `scheduled` reativa uma viagem cancelada, que volta como pendente.                                                                                                                                                                                                                                                                                                                                                                              | Cancelamento como estado final, que nunca é reativado.                                                                                            |
+| D13 | Cancelamento local é idempotente e não altera `source_updated_at`; uma versão mais nova do legado prevalece.                                                                                                                                                                                                                                                                                                                                                                                                          | Tratar o cancelamento local como versão nova, o que bloqueia o legado.                                                                            |
+| D14 | Escala do dia inclui canceladas; ordem pelo instante de partida, desempate por `external_id`.                                                                                                                                                                                                                                                                                                                                                                                                                         | Ordenar pelo horário local, que mistura fusos.                                                                                                    |
+| D15 | Horários da escala em RFC3339 com o offset local (`2026-12-01T20:00:00-04:00`).                                                                                                                                                                                                                                                                                                                                                                                                                                       | Horário local sem offset, que perde informação.                                                                                                   |
+| D16 | Toda linha do arquivo termina com `\n`, inclusive o rodapé. Dia sem viagens gera cabeçalho e rodapé com zeros.                                                                                                                                                                                                                                                                                                                                                                                                        | Sem quebra após a última linha; 404 para dia vazio.                                                                                               |
+| D17 | Arquivo só em ASCII. Tamanhos validados na entrada; o formatador retorna erro em vez de truncar.                                                                                                                                                                                                                                                                                                                                                                                                                      | Truncar silenciosamente.                                                                                                                          |
+| D18 | A alocação fica em colunas de `trips`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Tabela `allocations` separada, com histórico e espaço para dois motoristas por viagem.                                                            |
+| D19 | Alocar viagem no passado é permitido.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Bloquear alocação após a partida.                                                                                                                 |
+| D20 | Continuidade geográfica (veículo sair de onde chegou) fica fora do escopo.                                                                                                                                                                                                                                                                                                                                                                                                                                            | Exigir origem da próxima = destino da anterior.                                                                                                   |
+| D21 | `external_id` repetido no mesmo lote é processado na ordem do array; vence o maior `updated_at`.                                                                                                                                                                                                                                                                                                                                                                                                                      | Rejeitar o lote ou os duplicados.                                                                                                                 |
+| D22 | Motorista ou veículo inexistente no corpo → 422; recurso inexistente na URL → 404.                                                                                                                                                                                                                                                                                                                                                                                                                                    | 404 para os dois casos.                                                                                                                           |
+| D23 | `GET /healthz` responde 503 `database_unavailable` quando o ping no banco falha, com timeout de 2s.                                                                                                                                                                                                                                                                                                                                                                                                                   | 500, que sinaliza erro do serviço e não indisponibilidade de dependência.                                                                         |
+| D24 | `updated_at` é truncado para microssegundos, a precisão do `timestamptz`. Reenviar o mesmo valor com nanossegundos continua `same_version`.                                                                                                                                                                                                                                                                                                                                                                           | Comparar com a precisão recebida, o que faria todo reenvio virar `updated`.                                                                       |
+| D25 | Erro inesperado no meio de um lote responde 500 genérico (`internal_error`) e loga o detalhe. Os itens anteriores já estão gravados, cada um na sua transação (D10), e reenviar o lote é seguro porque o sync é idempotente.                                                                                                                                                                                                                                                                                          | Desfazer o lote inteiro, o que contradiz D10.                                                                                                     |
+| D26 | Corpo do sync: `{"trips": []}` responde 200 com zeros. JSON malformado, `trips` ausente ou `null`, tipo errado em qualquer item, dado depois do JSON ou corpo acima de 2 MiB → 400 `invalid_body`. Mais de 1000 itens → 400 `too_many_trips`.                                                                                                                                                                                                                                                                         | Tipo errado como `failed` só daquele item; 413 para corpo grande, status fora da tabela de erros.                                                 |
+| D27 | Repetir exatamente a mesma alocação (mesmo motorista, veículo e descanso) responde 200 sem tocar na linha: `allocated_at` e `updated_at` ficam os da primeira vez.                                                                                                                                                                                                                                                                                                                                                    | Regravar a linha a cada repetição, mudando `allocated_at`.                                                                                        |
 | D28 | A alocação trava a linha do motorista e depois a do veículo (`FOR NO KEY UPDATE`, sempre nessa ordem) antes do `UPDATE`. As exclusion constraints continuam sendo a garantia (D05); a trava só enfileira alocações simultâneas do mesmo motorista ou veículo. Sem ela, duas inserções conflitantes simultâneas na constraint esperam uma pela outra e o Postgres aborta com deadlock (`40P01`): medido, 9 de 10 alocações concorrentes falharam assim. Um `40P01` residual é repetido até 5 vezes; depois disso, 500. | Só repetir a transação em `40P01`: medido, as 9 perdedoras esgotaram 5 tentativas em 46 s, sempre em deadlock entre si. `SERIALIZABLE` com retry. |
-| D29 | `cancelled_at` (cancelamento local ou vindo do sync) e `allocated_at` vêm do relógio injetado no serviço, não do `now()` do banco; `updated_at` continua `now()`. Cancelamento e alocação da mesma viagem passam pela trava da linha da viagem (`FOR UPDATE`) e por isso não se cruzam. `POST /trips/{id}/cancel` ignora o corpo. | `now()` do banco em tudo, o que impede o teste de conferir o valor gravado. |
-| D30 | Escala e exportação validam a data antes da garagem: data inválida com garagem inexistente responde 400 `invalid_date`. O código da garagem na URL diferencia maiúsculas (`gar01` → 404). A resposta devolve a data normalizada (`AAAA-MM-DD`). | Procurar a garagem primeiro (404 antes de 400); aceitar o código em qualquer caixa. |
-| D31 | A exportação monta o arquivo inteiro em memória e só então responde. Se algum valor não couber no layout (D17), a resposta é 500 `internal_error` com o campo no log, nunca um 200 com o arquivo pela metade. Um dia tem poucas centenas de linhas de 81 bytes, então a memória não pesa. | Escrever linha a linha direto na resposta (streaming), que já teria mandado o 200 quando o erro aparecesse. |
+| D29 | `cancelled_at` (cancelamento local ou vindo do sync) e `allocated_at` vêm do relógio injetado no serviço, não do `now()` do banco; `updated_at` continua `now()`. Cancelamento e alocação da mesma viagem passam pela trava da linha da viagem (`FOR UPDATE`) e por isso não se cruzam. `POST /trips/{id}/cancel` ignora o corpo.                                                                                                                                                                                     | `now()` do banco em tudo, o que impede o teste de conferir o valor gravado.                                                                       |
+| D30 | Escala e exportação validam a data antes da garagem: data inválida com garagem inexistente responde 400 `invalid_date`. O código da garagem na URL diferencia maiúsculas (`gar01` → 404). A resposta devolve a data normalizada (`AAAA-MM-DD`).                                                                                                                                                                                                                                                                       | Procurar a garagem primeiro (404 antes de 400); aceitar o código em qualquer caixa.                                                               |
+| D31 | A exportação monta o arquivo inteiro em memória e só então responde. Se algum valor não couber no layout (D17), a resposta é 500 `internal_error` com o campo no log, nunca um 200 com o arquivo pela metade. Um dia tem poucas centenas de linhas de 81 bytes, então a memória não pesa.                                                                                                                                                                                                                             | Escrever linha a linha direto na resposta (streaming), que já teria mandado o 200 quando o erro aparecesse.                                       |
 
 ### Concorrência (D05, D06, D07, D28)
 
@@ -230,19 +286,19 @@ O legado manda horários locais sem offset. Cada um é lido no fuso do seu termi
 
 ## Tempo gasto
 
-Cerca de 2 horas no total, contra 4 horas planejadas. Medi só o total, não cada tarefa. O CI no GitHub Actions (`.github/workflows/ci.yml`) foi adicionado depois do prazo e não entra nessas ~2 horas.
+Cerca de 2 horas e 30 minutos no total, contra 4 horas planejadas. Medi só o total, não cada tarefa.
 
 O plano por tarefa era este:
 
-| Tarefa | Entrega | Planejado |
-| --- | --- | --- |
-| T0 | Esqueleto, Docker e health check | 20 min |
-| T1 | Schema, constraints e seed | 25 min |
-| T2 | Tempo: parse local, fusos e Clock | 20 min |
-| T3 | Sincronização de viagens | 45 min |
-| T4 | Alocação com concorrência | 45 min |
-| T5 | Cancelamento | 15 min |
-| T6 | Escala do dia | 20 min |
-| T7 | Exportação de largura fixa | 30 min |
-| T8 | README e revisão final | 20 min |
-| | **Total** | **240 min** |
+| Tarefa | Entrega                           | Planejado   |
+| ------ | --------------------------------- | ----------- |
+| T0     | Esqueleto, Docker e health check  | 20 min      |
+| T1     | Schema, constraints e seed        | 25 min      |
+| T2     | Tempo: parse local, fusos e Clock | 20 min      |
+| T3     | Sincronização de viagens          | 45 min      |
+| T4     | Alocação com concorrência         | 45 min      |
+| T5     | Cancelamento                      | 15 min      |
+| T6     | Escala do dia                     | 20 min      |
+| T7     | Exportação de largura fixa        | 30 min      |
+| T8     | README e revisão final            | 20 min      |
+|        | **Total**                         | **240 min** |
