@@ -1,5 +1,7 @@
 # API de escala de viagens
 
+[![CI](https://github.com/Anderson-Soares-Martins/trip-scheduling-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Anderson-Soares-Martins/trip-scheduling-api/actions/workflows/ci.yml)
+
 Serviço em Go e PostgreSQL que recebe viagens do sistema legado, aloca motorista e veículo, gera a escala do dia e exporta um arquivo de largura fixa.
 
 ## Como subir
@@ -228,7 +230,9 @@ O legado manda horários locais sem offset. Cada um é lido no fuso do seu termi
 
 ## Tempo gasto
 
-Cerca de 2 horas no total, contra 4 horas planejadas. Medi só o total, não cada tarefa. O plano por tarefa era este:
+Cerca de 2 horas no total, contra 4 horas planejadas. Medi só o total, não cada tarefa. O CI no GitHub Actions (`.github/workflows/ci.yml`) foi adicionado depois do prazo e não entra nessas ~2 horas.
+
+O plano por tarefa era este:
 
 | Tarefa | Entrega | Planejado |
 | --- | --- | --- |

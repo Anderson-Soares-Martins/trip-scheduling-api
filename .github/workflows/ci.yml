@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Show Docker endpoint
+        run: docker context inspect --format '{{.Endpoints.docker.Host}}'
+
+      - name: Lint
+        run: make lint
+
+      - name: Test
+        run: make test
+
+  compose-smoke:
+    name: compose-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Start services
+        run: docker compose up -d --build
+
+      - name: Wait for healthz
+        run: timeout 60 bash -c 'until curl -fsS http://localhost:8080/healthz; do sleep 2; done'
+
+      - name: Show compose logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
