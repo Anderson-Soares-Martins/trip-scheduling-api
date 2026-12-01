@@ -28,6 +28,14 @@ make test-unit  # só os testes sem banco (go test -short), sem Docker
 make lint       # go vet e gofmt -l
 ```
 
+Cada pacote com testes de integração sobe um `postgres:16-alpine` próprio no `TestMain` e aplica as mesmas migrations da API. Cada teste começa com o banco limpo, mantendo só `terminals`, que é tabela de referência, e cria os próprios dados com as fixtures de `internal/testutil`. Os testes que dependem do seed o recarregam com `testutil.Reseed`.
+
+O testcontainers-go não lê o contexto do Docker CLI. Por isso o `make test` usa o `DOCKER_HOST` do ambiente ou, se ele estiver vazio, o endereço do contexto ativo (OrbStack, Colima). Para rodar `go test ./...` direto nesses ambientes, exporte antes:
+
+```bash
+export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+```
+
 ## Decisões
 
 | ID | Decisão | Alternativa considerada |

@@ -16,6 +16,7 @@ import (
 
 	"escala-viagens/internal/config"
 	"escala-viagens/internal/httpapi"
+	"escala-viagens/migrations"
 )
 
 const shutdownTimeout = 10 * time.Second
@@ -42,6 +43,12 @@ func run(logger *slog.Logger) error {
 		return fmt.Errorf("configurar pool do banco: %w", err)
 	}
 	defer pool.Close()
+
+	applied, err := migrations.Up(ctx, pool)
+	if err != nil {
+		return err
+	}
+	logger.Info("migrations em dia", "aplicadas_agora", applied)
 
 	server := &http.Server{
 		Addr:              cfg.HTTPAddr,
