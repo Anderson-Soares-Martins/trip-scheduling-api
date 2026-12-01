@@ -19,6 +19,7 @@ type Service interface {
 	AllocateTrip(ctx context.Context, externalID, registration, prefix string) (domain.TripView, error)
 	CancelTrip(ctx context.Context, externalID string) (domain.TripView, error)
 	DailySchedule(ctx context.Context, garageCode string, date time.Time) ([]domain.TripView, error)
+	ExportSchedule(ctx context.Context, garageCode string, date time.Time) ([]byte, error)
 }
 
 type Dependencies struct {
@@ -34,5 +35,6 @@ func NewHandler(deps Dependencies) http.Handler {
 	mux.HandleFunc("POST /trips/{id}/allocate", allocateTrip(deps.Service, deps.Logger))
 	mux.HandleFunc("POST /trips/{id}/cancel", cancelTrip(deps.Service, deps.Logger))
 	mux.HandleFunc("GET /garages/{code}/daily-schedule", dailySchedule(deps.Service, deps.Logger))
+	mux.HandleFunc("GET /garages/{code}/export", exportSchedule(deps.Service, deps.Logger))
 	return mux
 }

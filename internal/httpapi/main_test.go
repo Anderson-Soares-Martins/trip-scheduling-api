@@ -53,6 +53,10 @@ func (failingService) DailySchedule(context.Context, string, time.Time) ([]domai
 	return nil, errors.New("connection reset by peer")
 }
 
+func (failingService) ExportSchedule(context.Context, string, time.Time) ([]byte, error) {
+	return nil, errors.New("connection reset by peer")
+}
+
 func newAPI(t *testing.T) (http.Handler, *pgxpool.Pool) {
 	t.Helper()
 	pool := testutil.DB(t)

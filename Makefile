@@ -1,4 +1,4 @@
-.PHONY: up down test test-unit lint
+.PHONY: up down test test-unit lint golden
 
 DOCKER_HOST_OR_CONTEXT = $${DOCKER_HOST:-$$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null)}
 
@@ -13,6 +13,9 @@ test:
 
 test-unit:
 	go test -short ./...
+
+golden:
+	DOCKER_HOST="$(DOCKER_HOST_OR_CONTEXT)" go test ./internal/httpapi -run Golden -update
 
 lint:
 	go vet ./...
